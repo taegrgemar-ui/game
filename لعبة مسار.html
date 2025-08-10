@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هل أنت خبير بمسار؟</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2b5876, #4e4376);
+            color: white;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            color: #f7b733;
+        }
+        
+        .game-area {
+            display: none;
+        }
+        
+        .question {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid #fff;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        
+        .option:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+        
+        .option.selected {
+            background-color: #4CAF50;
+            border-color: #4CAF50;
+        }
+        
+        .option.wrong {
+            background-color: #f44336;
+            border-color: #f44336;
+        }
+        
+        .next-btn {
+            background-color: #f7b733;
+            color: #333;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .next-btn:hover {
+            background-color: #fcbd4b;
+            transform: scale(1.05);
+        }
+        
+        .start-screen, .end-screen {
+            text-align: center;
+        }
+        
+        .start-btn, .restart-btn {
+            background-color: #f7b733;
+            color: #333;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.3rem;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .start-btn:hover, .restart-btn:hover {
+            background-color: #fcbd4b;
+            transform: scale(1.05);
+        }
+        
+        .progress {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            height: 10px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            background-color: #f7b733;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .score-display {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #f7b733;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .user-info input {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .true-false {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .tf-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid #fff;
+            border-radius: 10px;
+            padding: 15px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .tf-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .tf-btn.selected-true {
+            background-color: #4CAF50;
+            border-color: #4CAF50;
+        }
+        
+        .tf-btn.selected-false {
+            background-color: #f44336;
+            border-color: #f44336;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                width: 95%;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question {
+                font-size: 1.2rem;
+            }
+            
+            .tf-btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>هل أنت خبير بمسار؟</h1>
+        
+        <!-- شاشة البداية -->
+        <div class="start-screen" id="startScreen">
+            <p>اختبر معرفتك بمبادرة مسار! اختر الإجابة الصحيحة لكل سؤال لترى مدى خبرتك.</p>
+            <div class="user-info">
+                <input type="text" id="playerName" placeholder="اسمك" required>
+                <input type="email" id="playerEmail" placeholder="بريدك الإلكتروني (اختياري)">
+            </div>
+            <button class="start-btn" id="startBtn">ابدأ الاختبار</button>
+        </div>
+        
+        <!-- منطقة اللعبة -->
+        <div class="game-area" id="gameArea">
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="question" id="question"></div>
+            <div id="optionsContainer">
+                <!-- سيتم إضافة الخيارات أو أزرار صح/خطأ هنا ديناميكيًا -->
+            </div>
+            <button class="next-btn" id="nextBtn">التالي</button>
+        </div>
+        
+        <!-- شاشة النهاية -->
+        <div class="end-screen" id="endScreen" style="display: none;">
+            <div class="score-display" id="scoreDisplay"></div>
+            <p id="endMessage"></p>
+            <form id="resultsForm" action="https://formsubmit.co/masarmasar445@gmail.com" method="POST">
+                <input type="hidden" id="formName" name="اسم اللاعب">
+                <input type="hidden" id="formEmail" name="البريد الإلكتروني">
+                <input type="hidden" id="formScore" name="الدرجة">
+                <input type="hidden" id="formCorrect" name="الإجابات الصحيحة">
+                <input type="hidden" id="formTotal" name="إجمالي الأسئلة">
+                <button type="submit" class="restart-btn" id="submitBtn">إرسال النتائج</button>
+            </form>
+            <button class="restart-btn" id="restartBtn">إعادة الاختبار</button>
+        </div>
+    </div>
+
+    <script>
+        // الأسئلة والأجوبة
+        const questions = [
+            {
+                question: "في أي مجال تعمل مبادرة 'مسار'؟",
+                options: ["أ) التعليم الأكاديمي فقط", "ب) العمل الشبابي والتطوعي", "ج) التجارة الإلكترونية", "د) السفر والسياحة"],
+                answer: 1
+            },
+            {
+                question: "رسالة 'مسار' هي:",
+                options: ["أ) تدريب الشباب على التجارة", "ب) تنظيم رحلات سياحية", "ج) توجيه الشباب لمسارات النجاح والتمكين", "د) تأسيس شركات كبرى"],
+                answer: 2
+            },
+            {
+                question: "أيٌّ مما يلي ليس من مجالات تركيز 'مسار'؟",
+                options: ["أ) المهارات الحياتية", "ب) القيادة والعمل الجماعي", "ج) التسويق", "د) إنتاج الأفلام السينمائية"],
+                answer: 3
+            },
+            {
+                question: "الطابع الذي تتبناه 'مسار' في عملها هو:",
+                options: ["أ) رسمي تقليدي", "ب) شبابي حيوي وعصري", "ج) أكاديمي صارم", "د) تجاري بحت"],
+                answer: 1
+            },
+            {
+                question: "تهدف 'مسار' إلى:",
+                options: ["أ) توفير وظائف حكومية", "ب) بناء بيئة للإبداع والتطوع وتنمية الشخصية", "ج) بيع منتجات شبابية", "د) تنظيم مسابقات رياضية فقط"],
+                answer: 1
+            },
+            {
+                question: "'مسار' تسعى لخلق بيئة محفزة للإبداع والتطوع.",
+                type: "truefalse",
+                answer: true
+            },
+            {
+                question: "أيٌّ من هذه القيم يعكس روح 'مسار' أكثر؟",
+                options: ["أ) الإبداع – التطوع – الريادة", "ب) الربح – المنافسة – الشهرة", "ج) الحفظ – التلقين – التقليد", "د) الانعزال – الانفراد – الغموض"],
+                answer: 0
+            },
+            {
+                question: "'مسار' تؤمن أن كل شاب لديه:",
+                options: ["أ) شهادة جامعية جاهزة", "ب) طاقة كامنة تحتاج التوجيه", "ج) وظيفة في انتظارهم", "د) حساب بنكي كبير"],
+                answer: 1
+            },
+            {
+                question: "أي مما يلي من أهداف 'مسار':",
+                options: ["أ) توجيه الشباب نحو العمل الجماعي", "ب) إضعاف روح المبادرة", "ج) تقليل فرص التعلم", "د) منع الإبداع"],
+                answer: 0
+            },
+            {
+                question: "'مسار' تعمل بأساليب:",
+                options: ["أ) قديمة وبطيئة", "ب) عصرية تناسب الجيل الجديد", "ج) عشوائية وغير منظمة", "د) مغلقة على فئة محدودة"],
+                answer: 1
+            },
+            {
+                question: "'مسار' تركز فقط على التسويق الإلكتروني.",
+                type: "truefalse",
+                answer: false
+            },
+            {
+                question: "أيٌّ مما يلي يصف بدقة طبيعة 'مسار':",
+                options: ["أ) مبادرة شبابية تطوعية للتمكين والريادة", "ب) شركة استثمارية للربح المادي", "ج) مؤسسة تعليمية رسمية حكومية", "د) مجموعة للهوايات الترفيهية فقط"],
+                answer: 0
+            }
+        ];
+
+        // عناصر DOM
+        const startScreen = document.getElementById('startScreen');
+        const gameArea = document.getElementById('gameArea');
+        const endScreen = document.getElementById('endScreen');
+        const startBtn = document.getElementById('startBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const questionElement = document.getElementById('question');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const progressBar = document.getElementById('progressBar');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const endMessage = document.getElementById('endMessage');
+        const playerNameInput = document.getElementById('playerName');
+        const playerEmailInput = document.getElementById('playerEmail');
+        const formName = document.getElementById('formName');
+        const formEmail = document.getElementById('formEmail');
+        const formScore = document.getElementById('formScore');
+        const formCorrect = document.getElementById('formCorrect');
+        const formTotal = document.getElementById('formTotal');
+        const resultsForm = document.getElementById('resultsForm');
+
+        // متغيرات اللعبة
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedOption = null;
+        let selectedTF = null;
+
+        // بدء اللعبة
+        startBtn.addEventListener('click', () => {
+            if (!playerNameInput.value.trim()) {
+                alert('الرجاء إدخال اسمك');
+                return;
+            }
+            
+            startScreen.style.display = 'none';
+            gameArea.style.display = 'block';
+            showQuestion();
+        });
+
+        // عرض السؤال الحالي
+        function showQuestion() {
+            if (currentQuestion >= questions.length) {
+                endGame();
+                return;
+            }
+            
+            const question = questions[currentQuestion];
+            questionElement.textContent = question.question;
+            optionsContainer.innerHTML = '';
+            
+            if (question.type === "truefalse") {
+                // إنشاء أزرار صح/خطأ
+                const tfDiv = document.createElement('div');
+                tfDiv.className = 'true-false';
+                
+                const trueBtn = document.createElement('div');
+                trueBtn.className = 'tf-btn';
+                trueBtn.textContent = 'صح ✅';
+                trueBtn.addEventListener('click', () => selectTF(true));
+                
+                const falseBtn = document.createElement('div');
+                falseBtn.className = 'tf-btn';
+                falseBtn.textContent = 'خطأ ❌';
+                falseBtn.addEventListener('click', () => selectTF(false));
+                
+                tfDiv.appendChild(trueBtn);
+                tfDiv.appendChild(falseBtn);
+                optionsContainer.appendChild(tfDiv);
+            } else {
+                // إنشاء خيارات متعددة
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                
+                question.options.forEach((option, index) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.classList.add('option');
+                    optionElement.textContent = option;
+                    optionElement.addEventListener('click', () => selectOption(index));
+                    optionsDiv.appendChild(optionElement);
+                });
+                
+                optionsContainer.appendChild(optionsDiv);
+            }
+            
+            progressBar.style.width = `${(currentQuestion / questions.length) * 100}%`;
+            nextBtn.style.display = 'none';
+            selectedOption = null;
+            selectedTF = null;
+        }
+
+        // اختيار إجابة (لأسئلة متعددة الخيارات)
+        function selectOption(index) {
+            if (selectedOption !== null) return;
+            
+            selectedOption = index;
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[index].classList.add('selected');
+            
+            nextBtn.style.display = 'block';
+        }
+
+        // اختيار إجابة (لأسئلة صح/خطأ)
+        function selectTF(value) {
+            if (selectedTF !== null) return;
+            
+            selectedTF = value;
+            const trueBtn = document.querySelector('.tf-btn:nth-child(1)');
+            const falseBtn = document.querySelector('.tf-btn:nth-child(2)');
+            
+            trueBtn.classList.remove('selected-true', 'selected-false');
+            falseBtn.classList.remove('selected-true', 'selected-false');
+            
+            if (value) {
+                trueBtn.classList.add('selected-true');
+            } else {
+                falseBtn.classList.add('selected-false');
+            }
+            
+            nextBtn.style.display = 'block';
+        }
+
+        // الانتقال إلى السؤال التالي
+        nextBtn.addEventListener('click', () => {
+            const question = questions[currentQuestion];
+            let isCorrect = false;
+            
+            // التحقق من الإجابة
+            if (question.type === "truefalse") {
+                isCorrect = selectedTF === question.answer;
+                const trueBtn = document.querySelector('.tf-btn:nth-child(1)');
+                const falseBtn = document.querySelector('.tf-btn:nth-child(2)');
+                
+                if (question.answer) {
+                    trueBtn.classList.add('selected-true');
+                    if (!isCorrect) falseBtn.classList.add('selected-false');
+                } else {
+                    falseBtn.classList.add('selected-true');
+                    if (!isCorrect) trueBtn.classList.add('selected-false');
+                }
+            } else {
+                isCorrect = selectedOption === question.answer;
+                const options = document.querySelectorAll('.option');
+                
+                if (isCorrect) {
+                    options[selectedOption].classList.add('selected');
+                } else {
+                    options[selectedOption].classList.add('wrong');
+                    options[question.answer].classList.add('selected');
+                }
+            }
+            
+            if (isCorrect) score++;
+            
+            // الانتقال بعد تأخير قصير
+            setTimeout(() => {
+                currentQuestion++;
+                showQuestion();
+            }, 1000);
+        });
+
+        // إنهاء اللعبة
+        function endGame() {
+            gameArea.style.display = 'none';
+            endScreen.style.display = 'block';
+            
+            scoreDisplay.textContent = `درجتك: ${score} من ${questions.length}`;
+            
+            // تحديد الرسالة النهائية بناء على النتيجة
+            const percentage = (score / questions.length) * 100;
+            if (percentage >= 80) {
+                endMessage.textContent = 'ممتاز! أنت خبير حقيقي بمسار.';
+            } else if (percentage >= 50) {
+                endMessage.textContent = 'جيد جداً! لديك معرفة جيدة بمسار ولكن يمكنك تعلم المزيد.';
+            } else {
+                endMessage.textContent = 'حاول مرة أخرى! ننصحك بالتعرف أكثر على مبادرة مسار.';
+            }
+            
+            // تعبئة بيانات النموذج للإرسال
+            formName.value = playerNameInput.value;
+            formEmail.value = playerEmailInput.value || 'لم يتم تقديمه';
+            formScore.value = `${score} من ${questions.length}`;
+            formCorrect.value = score;
+            formTotal.value = questions.length;
+        }
+
+        // إعادة تشغيل اللعبة
+        restartBtn.addEventListener('click', () => {
+            currentQuestion = 0;
+            score = 0;
+            selectedOption = null;
+            selectedTF = null;
+            
+            endScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+            
+            playerNameInput.value = '';
+            playerEmailInput.value = '';
+        });
+
+        // إرسال النتائج
+        submitBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            resultsForm.submit();
+            alert('تم إرسال نتائجك بنجاح! شكراً للمشاركة.');
+        });
+    </script>
+</body>
+</html>
